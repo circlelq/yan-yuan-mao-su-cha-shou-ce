@@ -82,7 +82,6 @@
   border-bottom: 1rpx solid #eee;
 }
 
-
 /*每一只猫*/
 .catitem {
   height: 105rpx;
@@ -198,7 +197,7 @@
   margin-right: 40rpx;
   background: none;
   border: none;
-  border-bottom: 1px solid #DFDFDF;
+  border-bottom: 1px solid #dfdfdf;
   color: #94070a;
   /* width: 100%; */
   margin-top: 10rpx;

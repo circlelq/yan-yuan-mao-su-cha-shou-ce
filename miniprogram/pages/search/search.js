@@ -8,25 +8,27 @@ Page({
   },
 
   loadMorecat() {
-    const cat = this.data.cat;
-    app.mpServerless.db.collection('SCCAPKU').find({
-      name: {
-        $regex: this.data.inputValue
-      }
-    }, {
-      sort: {
-        lastEditTime: -1
-      },
-      // skip: cat.length,
-      // limit: 20,
-    }).then(res => {
-      const {
-        result: data
-      } = res;
-      this.setData({
-        cat: data
-      });
-    }).catch(console.error);
+    app.mpServerless.db
+      .collection("SCCAPKU")
+      .find(
+        {
+          name: {
+            $regex: this.data.inputValue,
+          },
+        },
+        {
+          sort: {
+            lastEditTime: -1,
+          },
+        },
+      )
+      .then((res) => {
+        const { result: data } = res;
+        this.setData({
+          cat: data,
+        });
+      })
+      .catch(console.error);
   },
 
   /**
@@ -40,7 +42,7 @@ Page({
     const _id = e.currentTarget.dataset._id;
     if (app.globalData.isAdministrator) {
       wx.navigateTo({
-        url: '/pages/editCat/editCat?_id=' + _id,
+        url: "/pages/editCat/editCat?_id=" + _id,
       });
     }
   },
@@ -48,12 +50,13 @@ Page({
   bindKeyInput: function (e) {
     if (e.detail.value == "") {
       this.setData({
-        cat: []
-      })
+        cat: [],
+      });
     } else {
       this.setData({
-        inputValue: "(?i)" + "(.*)(" + e.detail.value.split('').join(')(.*)(') + ")(.*)"
-      })
+        inputValue:
+          "(?i)" + "(.*)(" + e.detail.value.split("").join(")(.*)(") + ")(.*)",
+      });
       this.loadMorecat();
     }
   },
@@ -61,14 +64,20 @@ Page({
   // 搜索栏输入名字后页面跳转
   bindconfirmT: function (e) {
     if (e.detail.value) {
-      const cat = this.data.cat;
-      app.mpServerless.db.collection('SCCAPKU').find({
-        name: e.detail.value
-      }, {}).then(res => {
-        wx.navigateTo({
-          url: '/pages/catDetail/catDetail?_id=' + res.result[0]._id,
+      app.mpServerless.db
+        .collection("SCCAPKU")
+        .find(
+          {
+            name: e.detail.value,
+          },
+          {},
+        )
+        .then((res) => {
+          wx.navigateTo({
+            url: "/pages/catDetail/catDetail?_id=" + res.result[0]._id,
+          });
         })
-      }).catch(console.error);
+        .catch(console.error);
     }
   },
-})
+});

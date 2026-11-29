@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 # 压缩图片脚本
-from PIL import Image, ExifTags 
-from pathlib import Path
 import os
 from pathlib import Path
-# import sys
+
+from PIL import ExifTags, Image
+
 
 def get_file_size(fileName):
     size = os.path.getsize(fileName)
@@ -14,13 +14,13 @@ def get_file_size(fileName):
 
 def compress_file_jpg(fileName):
     sizeMax = 700  # 大图长边的像素数
-    inputPath = Path('input/')
-    outPath = Path('output_jpg/')
+    inputPath = Path("input/")
+    outPath = Path("output_jpg/")
     im = Image.open(inputPath / fileName)
 
     try:
         for orientation in ExifTags.TAGS.keys():
-            if ExifTags.TAGS[orientation] == 'Orientation':
+            if ExifTags.TAGS[orientation] == "Orientation":
                 break
         exif = dict(im._getexif().items())
         if exif[orientation] == 3:
@@ -32,7 +32,7 @@ def compress_file_jpg(fileName):
     except:
         pass
 
-    im = im.convert('RGB')
+    im = im.convert("RGB")
     im.save(outPath / fileName)
 
     x, y = im.size
@@ -42,17 +42,16 @@ def compress_file_jpg(fileName):
     else:
         if x > y:
             x_resize = sizeMax
-            y_resize = int(y/x*sizeMax)
+            y_resize = int(y / x * sizeMax)
             out = im.resize((x_resize, y_resize))
         else:
             y_resize = sizeMax
-            x_resize = int(x/y*sizeMax)
+            x_resize = int(x / y * sizeMax)
             out = im.resize((x_resize, y_resize))
         out.save(outPath / fileName)
     iterateNum = 3
-    while(get_file_size(outPath / fileName) > 100):
-        # print(get_file_size(outPath / fileName))
-        if(iterateNum == 0):
+    while get_file_size(outPath / fileName) > 100:
+        if iterateNum == 0:
             break
         im = Image.open(outPath / fileName)
         im.save(outPath / fileName, quality=70)
@@ -61,8 +60,8 @@ def compress_file_jpg(fileName):
 
 def compress_file_png(fileName):
     sizeMax = 300  # 头像长边的像素数
-    inputPath = Path('input/')
-    outPath = Path('output_png/')
+    inputPath = Path("input/")
+    outPath = Path("output_png/")
     im = Image.open(inputPath / fileName)
     x, y = im.size
     if x < sizeMax and y < sizeMax:
@@ -71,35 +70,34 @@ def compress_file_png(fileName):
     else:
         if x > y:
             x_resize = sizeMax
-            y_resize = int(y/x*sizeMax)
+            y_resize = int(y / x * sizeMax)
             out = im.resize((x_resize, y_resize))
         else:
             y_resize = sizeMax
-            x_resize = int(x/y*sizeMax)
+            x_resize = int(x / y * sizeMax)
             out = im.resize((x_resize, y_resize))
         out.save(outPath / fileName)
     iterateNum = 3
-    while(get_file_size(outPath / fileName) > 40):
-        # print(get_file_size(outPath / fileName))
-        if(iterateNum == 0):
+    while get_file_size(outPath / fileName) > 40:
+        if iterateNum == 0:
             break
         im = Image.open(outPath / fileName)
         im.save(outPath / fileName, quality=60)
         iterateNum = iterateNum - 1
 
 
-if __name__ == '__main__':
-    if not os.path.exists('output_png'):
-        os.makedirs('output_png')
-    if not os.path.exists('output_jpg'):
-        os.makedirs('output_jpg')
-    inputPath = Path('input/')
+if __name__ == "__main__":
+    if not os.path.exists("output_png"):
+        os.makedirs("output_png")
+    if not os.path.exists("output_jpg"):
+        os.makedirs("output_jpg")
+    inputPath = Path("input/")
     for fileName in os.listdir(inputPath):
         # 排除隐藏文件
-        if fileName[0] == '.':
+        if fileName[0] == ".":
             continue
-        fileType = fileName.split('.')
-        if fileType[1] == 'jpg' or 'JPG':
+        fileType = fileName.split(".")
+        if fileType[1] == "jpg" or "JPG":
             compress_file_jpg(fileName)
-        if fileType[1] == 'png' or 'PNG':
+        if fileType[1] == "png" or "PNG":
             compress_file_png(fileName)
