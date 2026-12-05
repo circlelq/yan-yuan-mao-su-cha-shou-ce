@@ -1,8 +1,10 @@
+import { checkAdmin } from "../../utils/admin";
+import { fetchCats, recordVisit } from "../../utils/db";
+
 const app = getApp();
 
 Page({
   data: {
-    userId: undefined,
     fostered_cat: [],
     unknown_cat: [],
     dead_cat: [],
@@ -17,7 +19,7 @@ Page({
     });
   },
 
-  async onLoad(options) {
+  onLoad(options) {
     if (Object.keys(options).length !== 0) {
       this.setData({
         currentTab: parseInt(options.currentTab),
@@ -26,31 +28,8 @@ Page({
     this.loadMoreCat_fostered();
     this.loadMoreCat_unknown();
     this.loadMoreCat_dead();
-    const { result } = await app.mpServerless.user.getInfo();
-    this.setData({
-      userId: result.user.userId,
-    });
-    app.mpServerless.db
-      .collection("SCCAPKUAdministrator")
-      .find({
-        userId: result.user.userId,
-      })
-      .then((res) => {
-        if (res.result.length > 0) {
-          console.log(res.result[0].name);
-          app.globalData.isAdministrator = true;
-          app.globalData.Administrator = res.result[0].name;
-        }
-      })
-      .catch(console.error);
-
-    app.mpServerless.db
-      .collection("NewPeople")
-      .insertOne({
-        userId: result.user.userId,
-        time: Date(),
-      })
-      .catch(console.error);
+    checkAdmin().catch((err) => console.error("恢复管理员登录失败", err));
+    recordVisit().catch((err) => console.error("记录访问失败", err));
   },
 
   editCat(e) {
@@ -62,11 +41,13 @@ Page({
     }
   },
 
-  imageTap(e) {
+  imageTap() {
     if (app.globalData.isAdministrator) {
       wx.navigateTo({
         url: "/pages/addCat/addCat",
       });
+    } else {
+      wx.showToast({ title: "管理员配置方法请见“关于”页", icon: "none" });
     }
   },
 
@@ -84,22 +65,13 @@ Page({
 
   loadMoreCat_fostered() {
     const fostered_cat = this.data.fostered_cat;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          status: "送养",
-        },
-        {
-          sort: {
-            deliveryTime: -1,
-          },
-          skip: fostered_cat.length,
-          limit: 20,
-        },
-      )
-      .then((res) => {
-        const { result: data } = res;
+    fetchCats({
+      status: "送养",
+      sortField: "deliveryTime",
+      skip: fostered_cat.length,
+      limit: 20,
+    })
+      .then((data) => {
         this.setData({
           fostered_cat: fostered_cat.concat(data),
         });
@@ -109,22 +81,13 @@ Page({
 
   loadMoreCat_unknown() {
     const unknown_cat = this.data.unknown_cat;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          status: "失踪",
-        },
-        {
-          sort: {
-            missingTime: -1,
-          },
-          skip: unknown_cat.length,
-          limit: 20,
-        },
-      )
-      .then((res) => {
-        const { result: data } = res;
+    fetchCats({
+      status: "失踪",
+      sortField: "missingTime",
+      skip: unknown_cat.length,
+      limit: 20,
+    })
+      .then((data) => {
         this.setData({
           unknown_cat: unknown_cat.concat(data),
         });
@@ -134,22 +97,13 @@ Page({
 
   loadMoreCat_dead() {
     const dead_cat = this.data.dead_cat;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          status: "离世",
-        },
-        {
-          sort: {
-            deathTime: -1,
-          },
-          skip: dead_cat.length,
-          limit: 20,
-        },
-      )
-      .then((res) => {
-        const { result: data } = res;
+    fetchCats({
+      status: "离世",
+      sortField: "deathTime",
+      skip: dead_cat.length,
+      limit: 20,
+    })
+      .then((data) => {
         this.setData({
           dead_cat: dead_cat.concat(data),
         });

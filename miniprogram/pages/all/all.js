@@ -1,3 +1,5 @@
+import { fetchCats } from "../../utils/db";
+
 const app = getApp();
 
 Page({
@@ -25,22 +27,13 @@ Page({
 
   loadMoreCat() {
     const cat = this.data.cat;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          status: "健康",
-        },
-        {
-          sort: {
-            isAdoption: -1,
-          },
-          skip: cat.length,
-          limit: 20,
-        },
-      )
-      .then((res) => {
-        const { result: data } = res;
+    fetchCats({
+      status: "健康",
+      sortField: "isAdoption",
+      skip: cat.length,
+      limit: 20,
+    })
+      .then((data) => {
         this.setData({
           cat: cat.concat(data),
         });

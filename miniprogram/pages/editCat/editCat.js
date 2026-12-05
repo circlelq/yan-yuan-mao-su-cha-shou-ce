@@ -1,3 +1,5 @@
+import { deleteCat, fetchCatById, updateCat } from "../../utils/db";
+
 const app = getApp();
 
 Page({
@@ -28,18 +30,9 @@ Page({
 
   onLoad: function (options) {
     const _id = options._id;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          _id: _id,
-        },
-        {},
-      )
-      .then((res) => {
-        this.setData({
-          cat: res.result[0],
-        });
+    fetchCatById(_id)
+      .then((cat) => {
+        this.setData({ cat });
       })
       .then(() => {
         var picker_selected = {};
@@ -101,44 +94,8 @@ Page({
       content: "确定提交吗？",
       success: (res) => {
         if (res.confirm) {
-          app.mpServerless.db
-            .collection("SCCAPKU")
-            .updateMany(
-              {
-                _id: this.data.cat._id,
-              },
-              {
-                $set: {
-                  addPhotoNumber: this.data.cat.addPhotoNumber,
-                  audioNumber: this.data.cat.audioNumber,
-                  isAdoption: this.data.cat.isAdoption,
-                  nickName: this.data.cat.nickName,
-                  furColor: this.data.cat.furColor,
-                  classification: this.data.cat.classification,
-                  gender: this.data.cat.gender,
-                  status: this.data.cat.status,
-                  isSterilization: this.data.cat.isSterilization,
-                  sterilizationTime: this.data.cat.sterilizationTime,
-                  character: this.data.cat.character,
-                  firstSightingTime: this.data.cat.firstSightingTime,
-                  firstSightingLocation: this.data.cat.firstSightingLocation,
-                  appearance: this.data.cat.appearance,
-                  missingTime: this.data.cat.missingTime,
-                  relationship: this.data.cat.relationship,
-                  deliveryTime: this.data.cat.deliveryTime,
-                  deathTime: this.data.cat.deathTime,
-                  moreInformation: this.data.cat.moreInformation,
-                  notes: this.data.cat.notes,
-                  deathReason: this.data.cat.deathReason,
-                  location: this.data.cat.location,
-                  birthTime: this.data.cat.birthTime,
-                  relatedCats: this.data.cat.relatedCats,
-                  lastEditTime: Date(),
-                  lastEditAdministrator: app.globalData.Administrator,
-                },
-              },
-            )
-            .then((res) => {
+          updateCat(this.data.cat._id, this.data.cat)
+            .then(() => {
               wx.showToast({
                 icon: "success",
                 title: "操作成功",
@@ -163,13 +120,8 @@ Page({
       content: "确定删除吗？",
       success: (res) => {
         if (res.confirm) {
-          console.log("用户点击确定");
-          app.mpServerless.db
-            .collection("SCCAPKU")
-            .deleteOne({
-              _id: this.data.cat._id,
-            })
-            .then((res) => {
+          deleteCat(this.data.cat._id)
+            .then(() => {
               wx.showToast({
                 icon: "success",
                 title: "操作成功",

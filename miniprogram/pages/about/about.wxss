@@ -1,0 +1,36 @@
+.admin-panel {
+  margin: 0 40rpx 30rpx;
+}
+
+.admin-current {
+  margin-bottom: 20rpx;
+  color: #353535;
+  font-size: 30rpx;
+}
+
+.admin-openid {
+  margin: 20rpx 0;
+  color: #576b95;
+  font-size: 24rpx;
+  overflow-wrap: anywhere;
+  user-select: true;
+}
+
+.admin-button {
+  margin: 20rpx 0;
+  background: #94070a;
+  color: #fff;
+  font-size: 30rpx;
+}
+
+.admin-tip {
+  color: #888;
+  font-size: 25rpx;
+  line-height: 40rpx;
+}
+
+.admin-error {
+  color: #94070a;
+  font-size: 25rpx;
+  line-height: 40rpx;
+}

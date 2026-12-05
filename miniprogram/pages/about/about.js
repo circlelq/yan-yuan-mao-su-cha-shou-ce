@@ -1,6 +1,39 @@
-//index.js
+import { checkAdmin } from "../../utils/admin";
 
 Page({
+  data: {
+    isAdministrator: false,
+    administratorName: "",
+    openid: "",
+    checkingAdmin: false,
+    adminError: "",
+  },
+
+  onShow() {
+    this.refreshAdmin();
+  },
+
+  async refreshAdmin() {
+    this.setData({ checkingAdmin: true, adminError: "" });
+    try {
+      const body = await checkAdmin();
+      this.setData({
+        isAdministrator: body.isAdmin,
+        administratorName: body.name || "",
+        openid: body.openid,
+      });
+    } catch (err) {
+      this.setData({ adminError: err.message });
+    } finally {
+      this.setData({ checkingAdmin: false });
+    }
+  },
+
+  copyOpenId() {
+    if (!this.data.openid) return;
+    wx.setClipboardData({ data: this.data.openid });
+  },
+
   //转发功能
   onShareAppMessage: function () {
     return {

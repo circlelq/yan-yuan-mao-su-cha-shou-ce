@@ -1,3 +1,5 @@
+import { fetchCatById, fetchCatByName } from "../../utils/db";
+
 const app = getApp();
 
 Page({
@@ -11,18 +13,9 @@ Page({
 
   onLoad: function (options) {
     const _id = options._id;
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          _id: _id,
-        },
-        {},
-      )
-      .then((res) => {
-        this.setData({
-          cat: res.result[0],
-        });
+    fetchCatById(_id)
+      .then((cat) => {
+        this.setData({ cat });
       })
       .then(() => {
         if (this.data.cat.addPhotoNumber > 0) {
@@ -58,19 +51,14 @@ Page({
         if (this.data.cat.relatedCats) {
           var relatedCats = this.data.cat.relatedCats.split(" ");
           for (var i = 0; i < relatedCats.length; ++i) {
-            app.mpServerless.db
-              .collection("SCCAPKU")
-              .find(
-                {
-                  name: relatedCats[i],
-                },
-                {},
-              )
-              .then((res) => {
+            fetchCatByName(relatedCats[i])
+              .then((cat) => {
+                if (!cat) return;
                 this.setData({
-                  relatedCatsId: this.data.relatedCatsId.concat(res.result),
+                  relatedCatsId: this.data.relatedCatsId.concat(cat),
                 });
-              });
+              })
+              .catch(console.error);
           }
           this.setData({
             relatedCats: relatedCats,

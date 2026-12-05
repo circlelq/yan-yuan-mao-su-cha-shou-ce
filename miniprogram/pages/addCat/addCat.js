@@ -1,3 +1,5 @@
+import { createCat } from "../../utils/db";
+
 const app = getApp();
 
 Page({
@@ -59,37 +61,8 @@ Page({
           wx.showLoading({
             title: "更新中...",
           });
-          app.mpServerless.db
-            .collection("SCCAPKU")
-            .insertOne({
-              name: this.data.cat.name,
-              addPhotoNumber: this.data.cat.addPhotoNumber,
-              nickName: this.data.cat.nickName,
-              audioNumber: this.data.cat.audioNumber,
-              furColor: this.data.cat.furColor,
-              classification: this.data.cat.classification,
-              gender: this.data.cat.gender,
-              isAdoption: this.data.cat.isAdoption,
-              status: this.data.cat.status,
-              isSterilization: this.data.cat.isSterilization,
-              sterilizationTime: this.data.cat.sterilizationTime,
-              character: this.data.cat.character,
-              firstSightingTime: this.data.cat.firstSightingTime,
-              appearance: this.data.cat.appearance,
-              missingTime: this.data.cat.missingTime,
-              relationship: this.data.cat.relationship,
-              moreInformation: this.data.cat.moreInformation,
-              notes: this.data.cat.notes,
-              deliveryTime: this.data.cat.deliveryTime,
-              deathTime: this.data.cat.deathTime,
-              deathReason: this.data.cat.deathReason,
-              location: this.data.cat.location,
-              birthTime: this.data.cat.birthTime,
-              relatedCats: this.data.cat.relatedCats,
-              lastEditTime: Date(),
-              lastEditAdministrator: app.globalData.Administrator,
-            })
-            .then((res) => {
+          createCat(this.data.cat)
+            .then(() => {
               wx.showToast({
                 icon: "success",
                 title: "操作成功",

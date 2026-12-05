@@ -1,2 +1,4 @@
-#忽略cat文件夹下的文件
 .DS_Store
+node_modules/
+miniprogram/miniprogram_npm/
+alipay-cloud/*.zip

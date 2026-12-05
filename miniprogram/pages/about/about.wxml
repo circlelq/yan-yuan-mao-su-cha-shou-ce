@@ -67,6 +67,21 @@
 
 <view class="staff"> 供图：doradog、水云烟华等 </view>
 
+<view class="head1">管理员</view>
+
+<view class="admin-panel">
+  <view wx:if="{{isAdministrator}}" class="admin-current">
+    当前管理员：{{administratorName}}
+  </view>
+  <view wx:else class="admin-tip">
+    如需管理员权限，请复制当前微信的 OpenID，交给云端维护人员加入管理员集合。
+  </view>
+  <view wx:if="{{openid}}" class="admin-openid" bindtap="copyOpenId">
+    {{openid}}（点击复制）
+  </view>
+  <view wx:if="{{adminError}}" class="admin-error">{{adminError}}</view>
+</view>
+
 <view class="staff"> v2.0.3 </view>
 
 <text> \n </text>

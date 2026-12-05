@@ -1,3 +1,5 @@
+import { fetchCatByName, searchCats } from "../../utils/db";
+
 const app = getApp();
 
 Page({
@@ -8,22 +10,8 @@ Page({
   },
 
   loadMorecat() {
-    app.mpServerless.db
-      .collection("SCCAPKU")
-      .find(
-        {
-          name: {
-            $regex: this.data.inputValue,
-          },
-        },
-        {
-          sort: {
-            lastEditTime: -1,
-          },
-        },
-      )
-      .then((res) => {
-        const { result: data } = res;
+    searchCats(this.data.inputValue)
+      .then((data) => {
         this.setData({
           cat: data,
         });
@@ -54,8 +42,7 @@ Page({
       });
     } else {
       this.setData({
-        inputValue:
-          "(?i)" + "(.*)(" + e.detail.value.split("").join(")(.*)(") + ")(.*)",
+        inputValue: e.detail.value,
       });
       this.loadMorecat();
     }
@@ -64,17 +51,14 @@ Page({
   // 搜索栏输入名字后页面跳转
   bindconfirmT: function (e) {
     if (e.detail.value) {
-      app.mpServerless.db
-        .collection("SCCAPKU")
-        .find(
-          {
-            name: e.detail.value,
-          },
-          {},
-        )
-        .then((res) => {
+      fetchCatByName(e.detail.value)
+        .then((cat) => {
+          if (!cat) {
+            wx.showToast({ title: "没有找到这只猫", icon: "none" });
+            return;
+          }
           wx.navigateTo({
-            url: "/pages/catDetail/catDetail?_id=" + res.result[0]._id,
+            url: "/pages/catDetail/catDetail?_id=" + cat._id,
           });
         })
         .catch(console.error);
